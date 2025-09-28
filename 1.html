@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拣尽北枝の秘密基地</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- 免费手绘插图 -->
+  <link rel="stylesheet" href="https://unpkg.com/emoji.css@1.0.0/dist/emoji.min.css" />
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <nav class="navbar">
+    <div class="nav-wrap">
+      <span class="logo">🧸 这是我</span>
+      <ul class="nav-links">
+        <li><a href="#home">首页</a></li>
+        <li><a href="#about">关于我</a></li>
+        <li><a href="#gallery">小画廊</a></li>
+        <li><a href="#contact">投喂处</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 1. 欢迎区 -->
+  <section id="home" class="hero">
+    <div class="hero-txt">
+      <h1>Hi～欢迎来到<span class="rainbow">我的秘密基地</span>！</h1>
+      <p>这里有小猫咪、草莓蛋糕和写代码的可爱日常 ✨</p>
+      <button class="cta-btn" onclick="scrollToSection('#about')">认识我</button>
+    </div>
+    <div class="hero-img">
+      <!-- 可替换为自己的插画 -->
+      <img src="https://cdn.jsdelivr.net/gh/verlok/doge@main/cute.png" alt="cute" />
+    </div>
+  </section>
+
+  <!-- 2. 关于我 -->
+  <section id="about" class="about">
+    <h2>关于我 🍓</h2>
+    <div class="about-card">
+      <div class="avatar"></div>
+      <p>
+        昵称：<strong>拣尽北枝</strong><br />
+        属性：前端练习生 / 修狗控🐕 / 游戏探索家<br />
+        技能：HTML + CSS + 一点点 JS 魔法<br />
+        梦想：用代码把世界变可爱！
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. 小画廊 -->
+  <section id="gallery" class="gallery">
+    <h2>小画廊 🎨</h2>
+    <div class="grid">
+      <!-- 图 1 -->
+      <div class="pic" style="--bg:url(https://picsum.photos/400/400?random=1)"></div>
+      <!-- 图 2 -->
+      <div class="pic" style="--bg:url(https://picsum.photos/400/400?random=2)"></div>
+      <!-- 图 3 -->
+      <div class="pic" style="--bg:url(https://picsum.photos/400/400?random=3)"></div>
+      <!-- 图 4 -->
+      <div class="pic" style="--bg:url(https://picsum.photos/400/400?random=4)"></div>
+    </div>
+  </section>
+
+  <!-- 4. 投喂处 -->
+  <section id="contact" class="contact">
+    <h2>投喂处 💌</h2>
+    <p>想一起玩耍？给我发邮件吧～</p>
+    <a class="mail-btn" href="mailto:yourname@example.com">yourname@example.com</a>
+  </section>
+
+  <!-- 页脚 -->
+  <footer>
+    <p>Made with ❤️ by 小熊软糖 © <span id="year"></span></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
