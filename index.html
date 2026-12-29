@@ -3,12 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>拣尽北枝 · 资源</title>
-<meta name="description" content="拣尽北枝的个人主页：自己写的 App、脚本和小工具，全部可直接下载。" />
+<title>拣尽北枝</title>
+<meta name="description" content="拣尽北枝的个人主页：自己写的 App、网页和资源包，直接下载、直接预览。" />
 <style>
   :root{
     --bg:#fbfbfa;
-    --card:#ffffff;
     --ink:#161616;
     --ink-2:#5f5f5c;
     --ink-3:#94918c;
@@ -26,39 +25,64 @@
     -webkit-font-smoothing:antialiased;
   }
   a{color:inherit;text-decoration:none}
-  button{font:inherit;color:inherit}
   ::selection{background:#161616;color:#fff}
-
   .page{width:min(var(--w),92vw);margin:0 auto}
 
   /* ---------- 顶栏 ---------- */
-  header{padding:34px 0 0}
-  .top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  .top .mark{font-size:14px;letter-spacing:.14em;font-weight:600;text-transform:uppercase}
-  nav{display:flex;gap:22px;font-size:13.5px;color:var(--ink-2)}
-  nav a{position:relative;padding-bottom:2px}
+  header{padding:32px 0 0}
+  .top{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);
+  }
+  .top .mark{font-size:14px;letter-spacing:.14em;font-weight:600}
+  nav{display:flex;gap:24px;font-size:13.5px;color:var(--ink-3)}
+  nav a{position:relative;padding-bottom:3px;transition:color .2s}
   nav a::after{
-    content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+    content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;
     background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .25s ease;
   }
   nav a:hover{color:var(--ink)}
-  nav a:hover::after{transform:scaleX(1)}
+  nav a.on{color:var(--ink)}
+  nav a.on::after{transform:scaleX(1)}
 
-  /* ---------- 首屏 ---------- */
-  .intro{padding:76px 0 54px;border-bottom:1px solid var(--line)}
-  .intro h1{
-    margin:0;font-size:clamp(30px,4.6vw,44px);line-height:1.25;
-    letter-spacing:-.025em;font-weight:650;
+  /* ---------- 视图切换 ---------- */
+  .view{display:none}
+  .view.active{display:block;animation:fade .26s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- 首页 ---------- */
+  .hero{padding:88px 0 96px}
+  .hero .eyebrow{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ink-3);
   }
-  .intro h1 span{color:var(--ink-3);font-weight:400}
-  .intro p{margin:20px 0 0;max-width:46ch;color:var(--ink-2);font-size:15.5px}
-  .intro .links{margin-top:26px;display:flex;gap:20px;flex-wrap:wrap;font-size:13.5px}
-  .intro .links a{border-bottom:1px solid var(--line-strong);padding-bottom:1px;transition:border-color .2s}
-  .intro .links a:hover{border-color:var(--ink)}
+  .hero h1{
+    margin:16px 0 0;font-size:clamp(32px,5vw,46px);line-height:1.2;
+    letter-spacing:-.02em;font-weight:650;
+  }
+  .hero .lead{margin:22px 0 0;max-width:42ch;color:var(--ink-2);font-size:15.5px}
+  .hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+  .ghost{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:10px 18px;border:1px solid var(--line-strong);border-radius:5px;
+    font-size:14px;color:var(--ink);background:#fff;
+    transition:border-color .2s,background .2s,transform .2s;
+  }
+  .ghost:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .ghost span{color:var(--ink-3);font-size:12px}
+  .hero .foot{
+    margin-top:74px;padding-top:16px;border-top:1px solid var(--line);
+    display:flex;gap:22px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;
+  }
+  .hero .foot b{color:var(--ink-2);font-weight:500}
 
   /* ---------- 区块标题 ---------- */
-  .sec{padding:52px 0 0}
-  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:6px}
+  .sec{padding:44px 0 0}
+  .sec-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    gap:14px;margin-bottom:14px;
+  }
   .sec-head h2{
     margin:0;font-size:12px;font-weight:600;letter-spacing:.16em;
     text-transform:uppercase;color:var(--ink-3);font-family:var(--mono);
@@ -69,7 +93,7 @@
   .list{border-top:1px solid var(--line)}
   .item{border-bottom:1px solid var(--line)}
   .row{
-    display:grid;grid-template-columns:1fr auto 92px;
+    display:grid;grid-template-columns:1fr auto 100px;
     align-items:center;gap:18px;
     padding:20px 4px;cursor:pointer;
     transition:padding-left .2s ease,background .2s ease;
@@ -91,21 +115,17 @@
     display:flex;gap:14px;white-space:nowrap;
   }
   .meta .v{color:var(--ink-2)}
-  .chev{display:inline-block;font-size:10px;color:#bcb8b0;transition:transform .2s ease;transform-origin:center}
-  .item.open .chev{transform:rotate(180deg)}
   .dl{
-    justify-self:end;display:inline-flex;align-items:center;gap:7px;
+    justify-self:end;display:inline-flex;align-items:center;justify-content:center;gap:7px;
     padding:8px 15px;border-radius:5px;background:var(--ink);color:#fff;
-    font-size:13px;font-weight:500;transition:opacity .2s,transform .2s;
+    font-size:13px;font-weight:500;transition:opacity .2s,transform .2s;white-space:nowrap;
   }
   .dl:hover{opacity:.82;transform:translateY(-1px)}
-  .dl svg{width:13px;height:13px}
-  .row .chev{display:none}
+  .dl svg{width:13px;height:13px;flex:none}
 
   /* 展开体 */
   .panel{display:none;padding:2px 4px 30px;animation:fade .22s ease}
   .item.open .panel{display:block}
-  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
   .panel .inner{border-left:1px solid var(--line-strong);padding-left:20px}
   .panel p{margin:0 0 14px;color:var(--ink-2);font-size:14px}
   .panel .facts{
@@ -113,7 +133,10 @@
     gap:10px 18px;margin:18px 0;font-size:13px;
   }
   .panel .facts div{color:var(--ink-2)}
-  .panel .facts b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink-3);font-weight:500;text-transform:uppercase}
+  .panel .facts b{
+    display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+    color:var(--ink-3);font-weight:500;text-transform:uppercase;
+  }
   .panel ul{margin:14px 0 0;padding-left:18px;color:var(--ink-2);font-size:14px}
   .panel ul li{margin:5px 0}
   .panel .note{
@@ -121,20 +144,25 @@
     border-radius:5px;font-size:13px;color:var(--ink-2);
   }
   .shots{display:flex;gap:10px;margin-top:18px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-  .shots img{
-    width:150px;flex:none;border:1px solid var(--line);border-radius:6px;background:#fff;
-  }
-  .panel .dl-row{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+  .shots img{width:168px;flex:none;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .panel .dl-row{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+  .panel .dl-row .dl{justify-self:auto}
+  .panel .dl-row .ghost{padding:8px 15px;font-size:13px}
 
   /* ---------- 关于 ---------- */
-  .about{display:grid;grid-template-columns:120px 1fr;gap:20px;padding-top:18px;border-top:1px solid var(--line)}
-  .about dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase;padding-top:4px}
+  .about{display:grid;grid-template-columns:120px 1fr;gap:20px;padding-top:6px;border-top:1px solid var(--line)}
+  .about dt{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;
+    color:var(--ink-3);text-transform:uppercase;padding-top:4px;
+  }
   .about dd{margin:0 0 18px;color:var(--ink-2);font-size:14px}
   .about dd b{color:var(--ink);font-weight:600}
+  .about dd a{border-bottom:1px solid var(--line-strong)}
+  .about dd a:hover{border-color:var(--ink);color:var(--ink)}
 
   /* ---------- 页脚 ---------- */
   footer{
-    margin-top:64px;padding:24px 0 46px;border-top:1px solid var(--line);
+    margin-top:70px;padding:22px 0 46px;border-top:1px solid var(--line);
     display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
     font-size:12.5px;color:var(--ink-3);font-family:var(--mono);
   }
@@ -142,15 +170,16 @@
   footer a:hover{color:var(--ink);border-color:var(--ink)}
 
   @media(max-width:640px){
-    .intro{padding:52px 0 40px}
+    .hero{padding:56px 0 62px}
+    .hero .foot{margin-top:48px}
     .row{grid-template-columns:1fr auto;gap:12px;padding:18px 2px}
     .row:hover{padding-left:6px}
     .meta{grid-column:1;grid-row:2;font-size:11.5px;gap:10px;margin-top:2px}
     .dl{grid-column:2;grid-row:1 / span 2;padding:9px 13px}
-    .about{grid-template-columns:1fr;gap:6px}
+    .about{grid-template-columns:1fr;gap:4px}
     .about dd{margin-bottom:14px}
-    nav{gap:16px;font-size:13px}
-    .shots img{width:124px}
+    nav{gap:18px;font-size:13px}
+    .shots img{width:132px}
   }
 </style>
 </head>
@@ -161,49 +190,63 @@
     <div class="top">
       <div class="mark">拣尽北枝</div>
       <nav>
-        <a href="#resources">资源</a>
-        <a href="#about">关于</a>
-        <a href="mailto:1294360324@qq.com">联系</a>
-        <a href="https://github.com/Tamse-ux" target="_blank" rel="noopener">GitHub</a>
+        <a href="#/home"      data-go="home">首页</a>
+        <a href="#/resources" data-go="resources">资源</a>
+        <a href="#/about"     data-go="about">关于</a>
       </nav>
     </div>
   </header>
 
-  <!-- 首屏 -->
-  <section class="intro">
-    <h1>我做的小东西<br /><span>都放在这儿。</span></h1>
-    <p>前端练习生，业余写点自己用得上的工具。全部直接下载，不登录、不跳转、不放广告。</p>
-    <div class="links">
-      <a href="#resources">查看资源 ↓</a>
-      <a href="mailto:1294360324@qq.com">1294360324@qq.com</a>
+  <!-- ========== 首页 ========== -->
+  <section class="view" id="home">
+    <div class="hero">
+      <div class="eyebrow">Personal / 个人主页</div>
+      <h1>拣尽北枝</h1>
+      <p class="lead">计算机专业在读，前端和安卓都在学。做出来的东西不想只留在硬盘里，就放这儿了——能下载，能直接预览。</p>
+      <div class="acts">
+        <a class="ghost" href="#/resources" data-go="resources">看资源 <span>→</span></a>
+        <a class="ghost" href="#/about" data-go="about">关于我 <span>→</span></a>
+      </div>
+      <div class="foot">
+        <span>资源 <b id="home-count">—</b></span>
+        <span>最近更新 <b>2026-12-29</b></span>
+        <span>GitHub <b>Tamse-ux</b></span>
+      </div>
     </div>
   </section>
 
-  <!-- 资源列表 -->
-  <section class="sec" id="resources">
-    <div class="sec-head">
-      <h2>Resources / 资源</h2>
-      <span class="count" id="count">—</span>
+  <!-- ========== 资源 ========== -->
+  <section class="view" id="resources">
+    <div class="sec">
+      <div class="sec-head">
+        <h2>Resources / 资源</h2>
+        <span class="count" id="count">—</span>
+      </div>
+      <div class="list" id="list"></div>
     </div>
-    <div class="list" id="list"></div>
   </section>
 
-  <!-- 关于 -->
-  <section class="sec" id="about">
-    <div class="sec-head"><h2>About / 关于</h2></div>
-    <dl class="about">
-      <dt>昵称</dt>
-      <dd><b>拣尽北枝</b>（Tamse）</dd>
+  <!-- ========== 关于 ========== -->
+  <section class="view" id="about">
+    <div class="sec">
+      <div class="sec-head"><h2>About / 关于</h2></div>
+      <dl class="about">
+        <dt>昵称</dt>
+        <dd><b>拣尽北枝</b>（Tamse）</dd>
 
-      <dt>在做什么</dt>
-      <dd>计算机专业在读，一边学前端一边把自己用得到的小工具做出来，顺手开源。</dd>
+        <dt>在做的事</dt>
+        <dd>计算机专业在读。白天啃前端和安卓，晚上做点自己真的会用的小工具，顺手开源。</dd>
 
-      <dt>技术栈</dt>
-      <dd>HTML / CSS / JavaScript，Android（Kotlin + Jetpack），也会一点 Python 脚本。</dd>
+        <dt>技术栈</dt>
+        <dd>HTML / CSS / 原生 JavaScript；Android（Kotlin + Jetpack）；Python 脚本懂一点；能自己把 Gradle 打包跑通。</dd>
 
-      <dt>联系</dt>
-      <dd>邮箱 <a href="mailto:1294360324@qq.com" style="border-bottom:1px solid var(--line-strong)">1294360324@qq.com</a>，或者到 <a href="https://github.com/Tamse-ux" target="_blank" rel="noopener" style="border-bottom:1px solid var(--line-strong)">GitHub</a> 提 issue。</dd>
-    </dl>
+        <dt>这个站</dt>
+        <dd>放我自己写的东西：安卓 App、网页作品、以后可能还有素材包和模板。全部直接从浏览器下载或预览，不登录、不跳转、不放广告。</dd>
+
+        <dt>联系</dt>
+        <dd>邮箱 <a href="mailto:1294360324@qq.com">1294360324@qq.com</a>，或者到 <a href="https://github.com/Tamse-ux" target="_blank" rel="noopener">GitHub</a> 提 issue。</dd>
+      </dl>
+    </div>
   </section>
 
   <footer>
@@ -214,24 +257,12 @@
 
 <script>
 /* =======================================================================
-   资源清单
-   以后加新东西（APK、素材包、字体、脚本……）只需要往这个数组里加一项，
-   页面自动出条目、自动算数量。
+   资源清单 —— 以后加新东西只要往这个数组里加一项，行、数量、按钮自动生成
    -----------------------------------------------------------------------
-   {
-     name:     资源名（显示在标题行）
-     sub:      一句话说明
-     type:     标签文字，比如 APK / ZIP / PDF / PSD / FONT
-     version:  版本，没有就写 "—"
-     size:     文件大小，比如 "73.8 MB"
-     date:     更新日期 YYYY-MM-DD
-     file:     文件路径（相对本页面），比如 "files/xxx.apk"
-     summary:  展开后的详细介绍（可以写多句）
-     facts:    [[小标题, 值], ...] 展开后的参数表
-     points:   特性列表（数组）
-     shots:    截图路径数组，没有就留空数组
-     note:     底部提示，可省略
-   }
+   name/sub/type/version/size/date   标题行 + 元信息
+   links:[{label, href, kind}]       第一个显示为行内按钮，全部显示在展开区
+                                     kind: "download"（下载）| "open"（新窗口打开）
+   summary / facts / points / shots / note   展开后的内容
    ======================================================================= */
 var RESOURCES = [
   {
@@ -241,7 +272,9 @@ var RESOURCES = [
     version: "v2.3",
     size: "73.8 MB",
     date: "2026-12-29",
-    file: "files/readapp-v2.3.apk",
+    links: [
+      { label: "下载", href: "files/readapp-v2.3.apk", kind: "download" }
+    ],
     summary: "把 txt / epub / pdf / mobi / fb2 小说导进去，点一下就用内置的中文语音念给你听。语音模型直接打在安装包里，飞行模式也能用，不依赖手机自带的朗读引擎。",
     facts: [
       ["支持格式", "txt · epub · pdf · mobi · fb2"],
@@ -260,23 +293,72 @@ var RESOURCES = [
     ],
     shots: ["shots/reader.png", "shots/toc.png", "shots/resume.png", "shots/typography.png"],
     note: "这是自己签名的包，安装时若提示「风险应用」选仍然安装即可。装完导入书 → 书架点书 → 点中间 ▶。"
+  },
+  {
+    name: "中国美食地图",
+    sub: "12 个页面的静态站：轮播图 · 本地视频 · 五地区 · 登录注册表单",
+    type: "WEB",
+    version: "v1.0",
+    size: "6.35 MB",
+    date: "2026-12-29",
+    links: [
+      { label: "预览", href: "web/index.html", kind: "open" },
+      { label: "下载源码", href: "files/china-food-web.zip", kind: "download" }
+    ],
+    summary: "纯 HTML + CSS + 原生 JS 写的课程设计站，没有后端也没有框架。一共 12 个页面：首页轮播、美食地图下辖华北 / 东北 / 华东 / 华南 / 西部五个地区页、饮食文化（历史渊源、节日饮食）、用户中心（登录与注册，带前端表单校验）。图片和视频全部在本地。",
+    facts: [
+      ["技术", "HTML5 · CSS3 · 原生 JS"],
+      ["页面数", "12 个"],
+      ["视频", "广东早茶 33 秒（本地 mp4）"],
+      ["后端", "无，纯静态"]
+    ],
+    points: [
+      "首页大图轮播：自动播放、左右箭头、底部圆点",
+      "四级导航，二级菜单鼠标悬停下拉",
+      "五个地区各一页，配地方菜介绍和本地实拍图",
+      "登录 / 注册做前端校验：用户名、密码、二次确认",
+      "视频用原生 video 标签，可播放可全屏",
+      "响应式布局，手机和电脑都能看"
+    ],
+    shots: ["shots/web-1.png", "shots/web-2.png", "shots/web-3.png"],
+    note: "点「预览」是在本站里直接打开的（web/index.html），不会跳到别的域名，也不用等下载。"
   }
 ];
 
-/* ---------- 渲染 ---------- */
+/* ---------- 小工具 ---------- */
 function el(html){
   var t = document.createElement("template");
   t.innerHTML = html.trim();
   return t.content.firstElementChild;
 }
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+var ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>';
+var ICON_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 
+function linkAttrs(l){
+  return l.kind === "download"
+    ? 'href="' + esc(l.href) + '" download'
+    : 'href="' + esc(l.href) + '" target="_blank" rel="noopener"';
+}
+function linkIcon(l){ return l.kind === "download" ? ICON_DL : ICON_OPEN; }
+
+/* ---------- 渲染资源 ---------- */
 function render(){
-  var list = document.getElementById("list");
+  var list  = document.getElementById("list");
   var count = document.getElementById("count");
-  count.textContent = RESOURCES.length + " item" + (RESOURCES.length > 1 ? "s" : "");
+  var hc    = document.getElementById("home-count");
+  var n     = RESOURCES.length;
+  count.textContent = n + " item" + (n > 1 ? "s" : "");
+  hc.textContent    = n + " 个";
   list.innerHTML = "";
 
   RESOURCES.forEach(function(r, i){
+    var first = r.links[0];
+
     var item = el(
       '<div class="item">' +
         '<div class="row" role="button" tabindex="0" aria-expanded="false">' +
@@ -288,11 +370,9 @@ function render(){
             '<span class="v">' + esc(r.version) + '</span>' +
             '<span>' + esc(r.size) + '</span>' +
             '<span>' + esc(r.date) + '</span>' +
-            '<span class="chev">▼</span>' +
           '</div>' +
-          '<a class="dl" href="' + esc(r.file) + '" download onclick="event.stopPropagation()">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>' +
-            '下载' +
+          '<a class="dl" ' + linkAttrs(first) + ' onclick="event.stopPropagation()">' +
+            linkIcon(first) + esc(first.label) +
           '</a>' +
         '</div>' +
         '<div class="panel"><div class="inner">' + panelHtml(r) + '</div></div>' +
@@ -309,12 +389,7 @@ function render(){
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
     });
 
-    // 第一条默认展开：新访客一眼就能看到简介和截图，不用猜能不能点。
-    if (i === 0) {
-      item.classList.add("open");
-      row.setAttribute("aria-expanded", "true");
-    }
-
+    if (i === 0) { item.classList.add("open"); row.setAttribute("aria-expanded", "true"); }
     list.appendChild(item);
   });
 }
@@ -323,9 +398,7 @@ function panelHtml(r){
   var h = '<p>' + esc(r.summary) + '</p>';
   if (r.facts && r.facts.length){
     h += '<div class="facts">';
-    r.facts.forEach(function(f){
-      h += '<div><b>' + esc(f[0]) + '</b>' + esc(f[1]) + '</div>';
-    });
+    r.facts.forEach(function(f){ h += '<div><b>' + esc(f[0]) + '</b>' + esc(f[1]) + '</div>'; });
     h += '</div>';
   }
   if (r.points && r.points.length){
@@ -340,23 +413,56 @@ function panelHtml(r){
     });
     h += '</div>';
   }
-  if (r.note){
-    h += '<div class="note">' + esc(r.note) + '</div>';
-  }
-  h += '<div class="dl-row"><a class="dl" href="' + esc(r.file) + '" download>' +
-       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>' +
-       '下载 ' + esc(r.name) + ' ' + esc(r.version) + '</a></div>';
+  if (r.note) h += '<div class="note">' + esc(r.note) + '</div>';
+
+  h += '<div class="dl-row">';
+  r.links.forEach(function(l){
+    h += '<a class="dl" ' + linkAttrs(l) + '>' + linkIcon(l) + esc(l.label) + '</a>';
+  });
+  h += '</div>';
   return h;
 }
 
-function esc(s){
-  return String(s == null ? "" : s)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+/* ---------- 三栏切换 ---------- */
+var VIEWS = ["home", "resources", "about"];
+var TITLES = { home: "拣尽北枝", resources: "拣尽北枝 · 资源", about: "拣尽北枝 · 关于" };
+
+/* hash 用 #/xxx 形式，避免和 section 的 id 同名——否则浏览器会自己做锚点跳转，把顶栏顶出画面 */
+function fromHash(){
+  var h = (location.hash || "").replace(/^#\/?/, "");
+  return VIEWS.indexOf(h) >= 0 ? h : "home";
 }
 
+function go(name, syncHash){
+  if (VIEWS.indexOf(name) < 0) name = "home";
+  var views = document.querySelectorAll(".view");
+  for (var i = 0; i < views.length; i++){
+    views[i].classList.toggle("active", views[i].id === name);
+  }
+  var links = document.querySelectorAll("nav a[data-go]");
+  for (var j = 0; j < links.length; j++){
+    links[j].classList.toggle("on", links[j].getAttribute("data-go") === name);
+  }
+  document.title = TITLES[name];
+  if (syncHash !== false) {
+    try { history.replaceState(null, "", "#/" + name); } catch (e) { /* file:// 下少数浏览器会拒绝，忽略即可 */ }
+  }
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener("click", function(e){
+  var a = e.target.closest("[data-go]");
+  if (!a) return;
+  e.preventDefault();
+  go(a.getAttribute("data-go"));
+});
+
+window.addEventListener("hashchange", function(){ go(fromHash(), false); });
+
+/* ---------- 启动 ---------- */
 render();
 document.getElementById("year").textContent = new Date().getFullYear();
+go(fromHash(), false);
 </script>
 </body>
 </html>
