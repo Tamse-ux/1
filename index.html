@@ -1,83 +1,474 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tamse</title>
-  <link rel="stylesheet" href="style.css" />
-  <!-- 免费手绘插图 -->
-  <link rel="stylesheet" href="https://unpkg.com/emoji.css@1.0.0/dist/emoji.min.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>听书 · 安卓离线朗读 App</title>
+<meta name="description" content="一个能导入 txt / epub / pdf / mobi / fb2 的安卓听书 App：内置中文语音、完全离线、能翻页、能调排版、读到的句子正文高亮。" />
+<style>
+  /* ===== 设计变量：沿用旧站的粉嫩手账感 ===== */
+  :root{
+    --pink:#ff8fab;
+    --pink-deep:#f4678c;
+    --pink-soft:#ffe5ec;
+    --pink-line:#ffd6e0;
+    --cream:#fff8f2;
+    --bg:#fff7f9;
+    --ink:#5b4a52;
+    --ink-soft:#8d7c84;
+    --card:#ffffff;
+    --radius:22px;
+    --shadow:0 10px 30px rgba(244,103,140,.12);
+    --shadow-soft:0 6px 18px rgba(244,103,140,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 12% 8%, #ffeef3 0%, transparent 45%),
+      radial-gradient(circle at 88% 22%, #fff2e6 0%, transparent 40%),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--pink-deep);text-decoration:none}
+  img{max-width:100%;display:block}
+  .wrap{width:min(1060px,92vw);margin:0 auto}
+
+  /* ===== 顶部导航 ===== */
+  header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:saturate(160%) blur(12px);
+    background:rgba(255,247,249,.86);
+    border-bottom:1px solid var(--pink-line);
+  }
+  .nav{display:flex;align-items:center;gap:18px;height:62px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;color:var(--ink);font-size:16px;letter-spacing:.5px}
+  .brand .dot{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--pink),#ffc2a8);display:grid;place-items:center;font-size:14px}
+  .nav-links{display:flex;gap:18px;margin-left:auto;font-size:14px;color:var(--ink-soft)}
+  .nav-links a:hover{color:var(--pink-deep)}
+  .nav .back{
+    font-size:13px;padding:7px 14px;border-radius:999px;
+    background:var(--pink-soft);color:var(--pink-deep);font-weight:600;
+  }
+  @media(max-width:760px){
+    .nav-links{display:none}
+  }
+
+  /* ===== 首屏 ===== */
+  .hero{padding:56px 0 30px;text-align:center;position:relative}
+  .hero .cute{font-size:13px;letter-spacing:2px;color:var(--pink-deep);font-weight:700}
+  .hero h1{
+    margin:12px 0 6px;font-size:clamp(30px,5.4vw,48px);line-height:1.25;
+    letter-spacing:-.5px;
+  }
+  .hero h1 em{font-style:normal;color:var(--pink-deep)}
+  .hero p.lead{margin:6px auto 0;max-width:620px;color:var(--ink-soft);font-size:15.5px}
+  .hero .icon-wrap{margin:26px auto 8px;width:112px;height:112px;filter:drop-shadow(0 14px 22px rgba(244,103,140,.22))}
+
+  .meta{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
+  .pill{
+    font-size:12.5px;padding:6px 13px;border-radius:999px;
+    background:#fff;border:1px solid var(--pink-line);color:var(--ink-soft);
+  }
+  .pill b{color:var(--ink)}
+
+  .cta{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .btn-dl{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:16px 34px;border-radius:999px;border:0;cursor:pointer;
+    background:linear-gradient(135deg,var(--pink),var(--pink-deep));
+    color:#fff;font-size:17px;font-weight:800;letter-spacing:.5px;
+    box-shadow:0 12px 26px rgba(244,103,140,.32);
+    transition:transform .18s ease,box-shadow .18s ease;
+    font-family:inherit;
+  }
+  .btn-dl:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(244,103,140,.4)}
+  .btn-dl:active{transform:translateY(0) scale(.99)}
+  .btn-dl svg{width:20px;height:20px}
+  .dl-tip{font-size:12.5px;color:var(--ink-soft)}
+  .dl-tip a{font-weight:600}
+
+  /* ===== 通用区块 ===== */
+  section{padding:46px 0}
+  .sec-head{text-align:center;margin-bottom:26px}
+  .sec-head h2{margin:0;font-size:clamp(20px,3vw,26px)}
+  .sec-head p{margin:6px 0 0;color:var(--ink-soft);font-size:14px}
+
+  /* ===== 功能卡 ===== */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+  .card{
+    background:var(--card);border:1px solid var(--pink-line);border-radius:var(--radius);
+    padding:20px 20px 18px;box-shadow:var(--shadow-soft);
+    transition:transform .2s ease,box-shadow .2s ease;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .card .emoji{font-size:22px;line-height:1}
+  .card h3{margin:10px 0 6px;font-size:16px}
+  .card p{margin:0;font-size:13.6px;color:var(--ink-soft);line-height:1.7}
+
+  /* ===== 截图 ===== */
+  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+  .shot{
+    background:#fff;border:1px solid var(--pink-line);border-radius:26px;padding:9px;
+    box-shadow:var(--shadow-soft);
+  }
+  .shot img{border-radius:18px}
+  .shot span{display:block;text-align:center;font-size:12.5px;color:var(--ink-soft);padding:8px 4px 4px}
+
+  /* ===== 安装步骤 ===== */
+  .steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .step{
+    position:relative;background:#fff;border:1px dashed var(--pink);border-radius:var(--radius);
+    padding:22px 20px 18px;
+  }
+  .step::before{
+    counter-increment:s;content:counter(s);
+    position:absolute;top:-14px;left:20px;
+    width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    background:var(--pink);color:#fff;font-weight:800;font-size:14px;
+    box-shadow:0 6px 14px rgba(244,103,140,.3);
+  }
+  .step h3{margin:6px 0 6px;font-size:15px}
+  .step p{margin:0;font-size:13.6px;color:var(--ink-soft)}
+  code{
+    background:var(--pink-soft);color:var(--pink-deep);
+    padding:1px 7px;border-radius:7px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+
+  /* ===== 更新记录 ===== */
+  .log{background:#fff;border:1px solid var(--pink-line);border-radius:var(--radius);padding:8px 22px;box-shadow:var(--shadow-soft)}
+  .log dl{margin:0}
+  .log dt{
+    font-weight:800;font-size:14px;color:var(--pink-deep);
+    padding-top:14px;
+  }
+  .log dd{margin:4px 0 14px;font-size:13.6px;color:var(--ink-soft);border-bottom:1px dashed var(--pink-line);padding-bottom:14px}
+  .log dd:last-of-type{border-bottom:0}
+
+  /* ===== FAQ ===== */
+  .faq{background:#fff;border:1px solid var(--pink-line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-soft)}
+  details{border-bottom:1px dashed var(--pink-line);padding:2px 20px}
+  details:last-of-type{border-bottom:0}
+  summary{
+    cursor:pointer;list-style:none;padding:16px 0;font-weight:700;font-size:14.5px;
+    display:flex;align-items:center;gap:10px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"🍓";font-size:13px}
+  details[open] summary{color:var(--pink-deep)}
+  details p{margin:0 0 16px;font-size:13.6px;color:var(--ink-soft)}
+
+  /* ===== 页脚 ===== */
+  footer{
+    margin-top:40px;padding:34px 0 90px;text-align:center;
+    font-size:13px;color:var(--ink-soft);
+    border-top:1px solid var(--pink-line);
+    background:linear-gradient(180deg,transparent,#fff0f4);
+  }
+  footer a{font-weight:600}
+  footer .heart{color:var(--pink-deep)}
+
+  /* ===== 移动端悬浮下载 ===== */
+  .float-dl{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;
+    display:none;align-items:center;gap:8px;
+    padding:13px 26px;border-radius:999px;border:0;
+    background:linear-gradient(135deg,var(--pink),var(--pink-deep));color:#fff;
+    font-size:15px;font-weight:800;font-family:inherit;
+    box-shadow:0 12px 30px rgba(244,103,140,.38);cursor:pointer;
+  }
+  @media(max-width:760px){
+    .float-dl{display:inline-flex}
+    footer{padding-bottom:110px}
+    .hero{padding:38px 0 20px}
+  }
+
+  /* 小提示 toast */
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,20px);bottom:84px;z-index:80;
+    background:rgba(91,74,82,.94);color:#fff;font-size:13px;
+    padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .25s ease,transform .25s ease;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
 </head>
 <body>
-  <!-- 顶部导航 -->
-  <nav class="navbar">
-    <div class="nav-wrap">
-      <span class="logo">🧸 这是我</span>
-      <ul class="nav-links">
-        <li><a href="#home">首页</a></li>
-        <li><a href="#about">关于我</a></li>
-        <li><a href="#gallery">小画廊</a></li>
-        <li><a href="#contact">投喂处</a></li>
-      </ul>
-    </div>
-  </nav>
 
-  <!-- 1. 欢迎区 -->
-  <section id="home" class="hero">
-    <div class="hero-txt">
-      <h1>Hi～欢迎来到<span class="rainbow">我的秘密基地</span>！</h1>
-      <p>这里有小猫咪、草莓蛋糕和写代码的可爱日常 ✨</p>
-      <button class="cta-btn" onclick="scrollToSection('#about')">认识我</button>
-    </div>
-    <div class="hero-img">
-      <!-- 可替换为自己的插画 -->
-      <img src="https://cdn.jsdelivr.net/gh/verlok/doge@main/cute.png" alt="cute" />
-    </div>
-  </section>
+<!-- ===== 顶部导航 ===== -->
+<header>
+  <div class="wrap nav">
+    <div class="brand"><span class="dot">🎧</span> 听书</div>
+    <nav class="nav-links">
+      <a href="#features">功能</a>
+      <a href="#shots">截图</a>
+      <a href="#install">安装</a>
+      <a href="#faq">常见问题</a>
+      <a href="#log">更新记录</a>
+    </nav>
+    <a class="back" href="../">← 回主页</a>
+  </div>
+</header>
 
-  <!-- 2. 关于我 -->
-  <section id="about" class="about">
-    <h2>关于我 🍓</h2>
-    <div class="about-card">
-      <div class="avatar"></div>
-      <p>
-        昵称：<strong>拣尽北枝</strong><br />
-        属性：前端练习生 / 修狗控🐕 / 游戏探索家<br />
-        技能：HTML + CSS + 一点点 JS 魔法<br />
-        梦想：用代码把世界变可爱！
-      </p>
-    </div>
-  </section>
+<!-- ===== 首屏 ===== -->
+<main>
+<div class="wrap hero">
+  <div class="cute">OFFLINE AUDIOBOOK · ANDROID</div>
+  <h1>把小说丢进来<br /><em>闭着眼也能听</em></h1>
+  <p class="lead">txt / epub / pdf / mobi / fb2 都能导。语音包直接打进安装包里，<b>不联网、不装额外语音、不依赖手机自带的朗读引擎</b>。</p>
 
-  <!-- 3. 小画廊 -->
-  <section id="gallery" class="gallery">
-    <h2>小画廊 🎨</h2>
+  <div class="icon-wrap" aria-hidden="true">
+    <svg viewBox="0 0 120 120" width="112" height="112">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffb3c8"/>
+          <stop offset="100%" stop-color="#f4678c"/>
+        </linearGradient>
+      </defs>
+      <rect x="4" y="4" width="112" height="112" rx="30" fill="url(#g1)"/>
+      <path d="M34 40c0-3 2-5 5-5h13c3 0 5 2 5 5v42c0 3-2 5-5 5H39c-3 0-5-2-5-5V40z" fill="#fff" opacity=".95"/>
+      <path d="M63 40c0-3 2-5 5-5h13c3 0 5 2 5 5v42c0 3-2 5-5 5H68c-3 0-5-2-5-5V40z" fill="#fff" opacity=".7"/>
+      <path d="M84 46c8 4 12 9 12 15s-4 11-12 15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>
+    </svg>
+  </div>
+
+  <div class="meta">
+    <span class="pill">版本 <b>v2.3</b></span>
+    <span class="pill">大小 <b>73.8 MB</b></span>
+    <span class="pill">Android <b>5.0+</b></span>
+    <span class="pill">完全 <b>离线</b></span>
+  </div>
+
+  <div class="cta">
+    <button class="btn-dl" id="dlTop" data-dl>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>
+      </svg>
+      下载 APK
+    </button>
+    <div class="dl-tip">下载后传到手机安装；也可以直接<a href="#install">看安装步骤</a></div>
+  </div>
+</div>
+
+<!-- ===== 功能 ===== -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>它能做什么 🧸</h2>
+      <p>不是「能读就行」，是把听书这件事的细节抠到能长期用</p>
+    </div>
     <div class="grid">
-      <!-- 图 1 -->
-      <div class="pic" style="--bg:url(https://picsum.photos/400/400?random=1)"></div>
-      <!-- 图 2 -->
-      <div class="pic" style="--bg:url(https://picsum.photos/400/400?random=2)"></div>
-      <!-- 图 3 -->
-      <div class="pic" style="--bg:url(https://picsum.photos/400/400?random=3)"></div>
-      <!-- 图 4 -->
-      <div class="pic" style="--bg:url(https://picsum.photos/400/400?random=4)"></div>
+      <div class="card">
+        <div class="emoji">📚</div>
+        <h3>五种格式都能导</h3>
+        <p>txt / epub / pdf / mobi / fb2（含 fb2.zip），导入时自动切章节。删掉手机里的原文件也不影响，书会复制进 App 私有目录。</p>
+      </div>
+      <div class="card">
+        <div class="emoji">🔈</div>
+        <h3>内置中文语音</h3>
+        <p>Sherpa-ONNX + Piper 中文模型（晓雅）直接打进包里，约 18 MB。飞行模式、没网、手机没装语音包，照样念。</p>
+      </div>
+      <div class="card">
+        <div class="emoji">🖍️</div>
+        <h3>正文里高亮在读的句子</h3>
+        <p>不额外加底部字幕条（会和正文重复）。正在念的那一句直接在正文里涂底色，暖黄 / 淡绿 / 淡蓝 / 淡粉 / 关闭可换。</p>
+      </div>
+      <div class="card">
+        <div class="emoji">⏩</div>
+        <h3>句间不停顿</h3>
+        <p>整章只开一条音频通道，一边播当前句一边合成下一句。没有「每句停半秒」，语速 0.6x–2.5x 可调。</p>
+      </div>
+      <div class="card">
+        <div class="emoji">📖</div>
+        <h3>真分页 + 翻页不打断听</h3>
+        <p>按屏幕高度真实切页，页码 <code>x/y</code>。手动翻页只翻页面、朗读照旧；翻走了会浮出「回到朗读处」，一点就跳回正在念的那页。</p>
+      </div>
+      <div class="card">
+        <div class="emoji">🔖</div>
+        <h3>退出还能回原文</h3>
+        <p>记到「第几章 + 章内第几个字」。返回、切后台、被系统杀进程，重进都落回原来那一页那一句，不是章首。</p>
+      </div>
+      <div class="card">
+        <div class="emoji">🗂️</div>
+        <h3>目录与排版</h3>
+        <p>目录显示标题、字数、「正在读」标记；字号 12–34sp、行距 1.0–2.6 倍、宋体 / 黑体、白纸 / 羊皮纸 / 护眼绿 / 夜间。</p>
+      </div>
+      <div class="card">
+        <div class="emoji">🌙</div>
+        <h3>锁屏也能听</h3>
+        <p>前台服务 + 通知栏控制（上一句 / 暂停 / 下一句 / 停止），睡眠定时 15 / 30 / 60 分钟或自定义。</p>
+      </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- 4. 投喂处 -->
-  <section id="contact" class="contact">
-    <h2>投喂处 💌</h2>
-    <p>想一起玩耍？给我发邮件吧～</p>
-    <a class="mail-btn" href="mailto:1294360324@qq.com">1294360324@qq.com</a>
-  </section>
+<!-- ===== 截图 ===== -->
+<section id="shots">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>长这样 📷</h2>
+      <p>在 Android 9 模拟器上实拍的，不是渲染图</p>
+    </div>
+    <div class="shots">
+      <div class="shot">
+        <img src="shots/reader.png" alt="阅读页：正文高亮当前句、右下角页码 1/3" loading="lazy" />
+        <span>正文高亮 + 真实分页</span>
+      </div>
+      <div class="shot">
+        <img src="shots/toc.png" alt="目录：章节标题、字数、正在读标记" loading="lazy" />
+        <span>目录：标题 / 字数 / 正在读</span>
+      </div>
+      <div class="shot">
+        <img src="shots/resume.png" alt="播放中翻到别的页，出现回到朗读处按钮" loading="lazy" />
+        <span>翻页不打断，"回到朗读处"</span>
+      </div>
+      <div class="shot">
+        <img src="shots/typography.png" alt="排版面板：字号、行距、字体、背景、高亮色" loading="lazy" />
+        <span>排版面板</span>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <!-- 页脚 -->
-  <footer>
-    <p>Made with ❤️ by 拣尽北枝© <span id="year"></span></p>
-  </footer>
+<!-- ===== 安装 ===== -->
+<section id="install">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>三步装上 📲</h2>
+      <p>装一次就行，后面不需要联网</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h3>把 APK 弄到手机上</h3>
+        <p>直接点上面的下载按钮，或者把文件用微信「文件传输助手」、数据线、QQ 传到手机里。</p>
+      </div>
+      <div class="step">
+        <h3>点开安装，允许「未知来源」</h3>
+        <p>小米 / 红米在「设置 → 应用设置 → 授权管理 → 安装未知应用」里给文件管理器或浏览器打开权限；华为、OPPO、vivo 路径大同小异。</p>
+      </div>
+      <div class="step">
+        <h3>导入书 → 点播放</h3>
+        <p>底部「导入」→ 选择书籍文件 → 选 txt / epub 等；回「书架」点书进去，点中间 ▶ 开始朗读。第一次点有 3–8 秒准备时间，正常。</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <script src="script.js"></script>
+<!-- ===== 更新记录 ===== -->
+<section id="log">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>更新记录 📝</h2>
+      <p>每一条都是真机上试出来的问题</p>
+    </div>
+    <div class="log">
+      <dl>
+        <dt>v2.3 · 当前</dt>
+        <dd>翻页不再打断听书（手动翻页只翻页面，朗读继续，另加「回到朗读处」按钮）；修好目录打开一片空白、看不到标题的问题，目录补上字数与「正在读」标记。</dd>
+        <dt>v2.2</dt>
+        <dd>修「退出后回不到原文」：恢复时按朗读器的字符位置定位到具体那一页；分页没算完时不再丢弃位置；退出保存不再把位置写成 0；后台朗读每 5 秒回写进度。</dd>
+        <dt>v2.1</dt>
+        <dd>修翻页与朗读互相拉扯；删掉底部重复字幕条，改成正文高亮（颜色可选）；句间不停顿（整章一条音频通道 + 预取下一句）。</dd>
+        <dt>v2.0</dt>
+        <dd>内置 Sherpa-ONNX + Piper 中文语音包，彻底不依赖系统 TTS；阅读页改成真实分页。</dd>
+        <dt>v1.0</dt>
+        <dd>第一版：导入五种格式、目录、排版、系统朗读、睡眠定时。</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>常见问题 💌</h2>
+      <p>装不上、没声音、翻页怪，先看这里</p>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>会不会偷偷联网？</summary>
+        <p>不会。语音模型在安装包里，朗读全程在本机跑；App 没有联网权限，也没有任何统计上报。</p>
+      </details>
+      <details>
+        <summary>为什么装的时候提示「风险应用」？</summary>
+        <p>因为这是自己签名的 APK，不是应用商店包。选「仍然安装」即可。安装包 73.8 MB，主要是语音模型（18 MB）和四种 CPU 架构的运行库。</p>
+      </details>
+      <details>
+        <summary>点播放没声音怎么办？</summary>
+        <p>先看媒体音量不是 0、没插着只剩通话的耳机；再确认设置里引擎是「内置语音·晓雅（离线）」。少数机型会杀后台音频，把本应用设成「电池不限制」。</p>
+      </details>
+      <details>
+        <summary>翻页会不会把正在听的内容弄乱？</summary>
+        <p>不会。手动翻页只翻页面，朗读继续往下念；想跳回正在念的那页，点屏幕下方的「⟲ 回到朗读处」。朗读自动翻页也只在你没翻走时才动。</p>
+      </details>
+      <details>
+        <summary>支持哪些格式？azw3 行吗？</summary>
+        <p>txt / epub / pdf / mobi / fb2 / fb2.zip 可以。azw3、带 DRM 的书、扫描版 PDF（图片型）不行。</p>
+      </details>
+      <details>
+        <summary>能拖动进度条跳到章中间吗？</summary>
+        <p>目前没有章内拖动条，靠翻页 + 目录跳章。这是已知取舍，后续可以加。</p>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>🧸 用 HTML + CSS + 一点点 JS 手搓的小站 · ヾ(•ω•`)o</p>
+    <p><a href="../">← 回到拣尽北枝的秘密基地</a> &nbsp;·&nbsp; <a href="mailto:1294360324@qq.com">1294360324@qq.com</a></p>
+    <p style="opacity:.7">Made with <span class="heart">♥</span> for 闭眼听书的人</p>
+  </div>
+</footer>
+
+<button class="float-dl" data-dl>
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>
+  </svg>
+  下载 APK · v2.3
+</button>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* 装包文件名集中在这里，换版本只改这一行 */
+  var APK_URL = "readapp-v2.3.apk";
+
+  function toast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__tt);
+    window.__tt = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+
+  document.querySelectorAll("[data-dl]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var a = document.createElement("a");
+      a.href = APK_URL;
+      a.download = APK_URL;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast("开始下载了～ 73.8 MB，稍等一下下");
+    });
+  });
+
+  /* 首屏按钮在滚动到安装区后自动隐藏悬浮按钮里的重复感：简单处理，滚动超过 600px 才显示 */
+  var floatBtn = document.querySelector(".float-dl");
+  window.addEventListener("scroll", function(){
+    if (window.innerWidth > 760) return;
+    if (window.scrollY > 420) floatBtn.style.opacity = "1";
+    else floatBtn.style.opacity = "0";
+    floatBtn.style.pointerEvents = window.scrollY > 420 ? "auto" : "none";
+  }, {passive:true});
+</script>
 </body>
-
 </html>
-
