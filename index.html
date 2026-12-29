@@ -144,7 +144,22 @@
     border-radius:5px;font-size:13px;color:var(--ink-2);
   }
   .shots{display:flex;gap:10px;margin-top:18px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-  .shots img{width:168px;flex:none;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .shots img{width:168px;flex:none;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:zoom-in;transition:opacity .2s}
+  .shots img:hover{opacity:.86}
+
+  /* 截图点击放大 */
+  .lightbox{
+    position:fixed;inset:0;z-index:99;display:none;
+    align-items:center;justify-content:center;padding:28px;
+    background:rgba(20,20,20,.93);cursor:zoom-out;
+    animation:fade .18s ease;
+  }
+  .lightbox.on{display:flex}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:5px;box-shadow:0 12px 50px rgba(0,0,0,.55)}
+  .lightbox .cap{
+    position:absolute;left:0;right:0;bottom:14px;text-align:center;
+    font-family:var(--mono);font-size:11.5px;color:rgba(255,255,255,.55);letter-spacing:.06em;
+  }
   .panel .dl-row{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
   .panel .dl-row .dl{justify-self:auto}
   .panel .dl-row .ghost{padding:8px 15px;font-size:13px}
@@ -255,6 +270,11 @@
   </footer>
 </div>
 
+<div class="lightbox" id="lightbox">
+  <img id="lightbox-img" alt="截图预览" />
+  <div class="cap">点击任意处关闭</div>
+</div>
+
 <script>
 /* =======================================================================
    资源清单 —— 以后加新东西只要往这个数组里加一项，行、数量、按钮自动生成
@@ -340,8 +360,11 @@ var ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 var ICON_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 
 function linkAttrs(l){
-  return l.kind === "download"
-    ? 'href="' + esc(l.href) + '" download'
+  if (l.kind === "download") return 'href="' + esc(l.href) + '" download';
+  /* file:// 本地打开时，浏览器常把 target="_blank" 当成弹窗拦掉，点了没反应；
+     所以本地改成同标签跳转（按浏览器后退键回来），线上才开新标签 */
+  return (location.protocol === "file:")
+    ? 'href="' + esc(l.href) + '"'
     : 'href="' + esc(l.href) + '" target="_blank" rel="noopener"';
 }
 function linkIcon(l){ return l.kind === "download" ? ICON_DL : ICON_OPEN; }
@@ -389,7 +412,7 @@ function render(){
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
     });
 
-    if (i === 0) { item.classList.add("open"); row.setAttribute("aria-expanded", "true"); }
+    /* 全部默认折叠：第一眼是干净的目录，想看再看 */
     list.appendChild(item);
   });
 }
@@ -458,6 +481,30 @@ document.addEventListener("click", function(e){
 });
 
 window.addEventListener("hashchange", function(){ go(fromHash(), false); });
+
+/* ---------- 截图点击放大 ---------- */
+var lb    = document.getElementById("lightbox");
+var lbImg = document.getElementById("lightbox-img");
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if (t && t.tagName === "IMG" && t.parentNode && t.parentNode.classList.contains("shots")){
+    e.stopPropagation();
+    lbImg.src = t.getAttribute("src");
+    lbImg.alt = t.getAttribute("alt") || "截图预览";
+    lb.classList.add("on");
+    return;
+  }
+  if (lb.classList.contains("on")){
+    lb.classList.remove("on");
+    lbImg.removeAttribute("src");
+  }
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && lb.classList.contains("on")){
+    lb.classList.remove("on");
+    lbImg.removeAttribute("src");
+  }
+});
 
 /* ---------- 启动 ---------- */
 render();
